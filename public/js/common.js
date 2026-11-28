@@ -112,6 +112,12 @@ export async function renderHeader() {
     nav.append(el('a', { class: 'btn small', href: '/login.html' }, 'Entrar'));
   }
 
+  nav.querySelectorAll('a').forEach((link) => {
+    if (new URL(link.href).pathname === window.location.pathname) {
+      link.setAttribute('aria-current', 'page');
+    }
+  });
+
   header.replaceChildren(el('a', { class: 'brand', href: '/' }, 'Reseñas', el('span', {}, '.')), nav);
   return user;
 }

@@ -11,10 +11,14 @@
   <header id="site-header"></header>
 
   <main>
+    <div class="auth-intro">
+      <h1>Tu cuenta en Reseñas</h1>
+      <p>Accede para publicar tus opiniones y editar tus reseñas.</p>
+    </div>
     <div class="auth-box panel">
       <div class="tabs" role="tablist">
-        <button type="button" id="tab-login" class="active" role="tab">Iniciar sesión</button>
-        <button type="button" id="tab-register" role="tab">Crear cuenta</button>
+        <button type="button" id="tab-login" class="active" role="tab" aria-selected="true" aria-controls="login-form">Iniciar sesión</button>
+        <button type="button" id="tab-register" role="tab" aria-selected="false" aria-controls="register-form">Crear cuenta</button>
       </div>
 
       <div id="message" class="alert hidden" role="alert"></div>
@@ -50,6 +54,7 @@
     </div>
   </main>
 
+  <footer>Proyecto de Programación de Servidores Web · CUNEF Universidad</footer>
   <script type="module" src="/js/login.js"></script>
 </body>
 </html>

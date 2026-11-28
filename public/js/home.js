@@ -23,6 +23,7 @@ function card(item) {
       stars(item.avg_rating),
       item.review_count > 0 ? `${item.avg_rating.toFixed(1)} (${item.review_count})` : 'Sin reseñas',
     ),
+    el('span', { class: 'card-link' }, 'Ver reseñas'),
   );
 }
 
@@ -54,8 +55,8 @@ function renderPagination({ page: current, pages }) {
   pagination.replaceChildren();
   if (pages <= 1) return;
 
-  const prev = el('button', { class: 'btn secondary small', type: 'button', disabled: current <= 1 ? '' : null }, '← Anterior');
-  const next = el('button', { class: 'btn secondary small', type: 'button', disabled: current >= pages ? '' : null }, 'Siguiente →');
+  const prev = el('button', { class: 'btn secondary small', type: 'button', disabled: current <= 1 ? '' : null }, 'Anterior');
+  const next = el('button', { class: 'btn secondary small', type: 'button', disabled: current >= pages ? '' : null }, 'Siguiente');
   prev.addEventListener('click', () => { page -= 1; load(); });
   next.addEventListener('click', () => { page += 1; load(); });
   pagination.append(prev, `Página ${current} de ${pages}`, next);

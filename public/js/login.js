@@ -12,6 +12,8 @@ function showTab(which) {
   registerForm.classList.toggle('hidden', isLogin);
   tabLogin.classList.toggle('active', isLogin);
   tabRegister.classList.toggle('active', !isLogin);
+  tabLogin.setAttribute('aria-selected', String(isLogin));
+  tabRegister.setAttribute('aria-selected', String(!isLogin));
   hideMessage(message);
 }
 

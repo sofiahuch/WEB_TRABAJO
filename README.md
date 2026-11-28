@@ -6,6 +6,8 @@ Los usuarios se registran, consultan el catálogo y publican reseñas (puntuaci�
 
 ## Tecnologías
 
+La interfaz utiliza Arial, fondo claro, cabecera azul y tarjetas sencillas. Los filtros tienen etiquetas visibles y las páginas se adaptan a móvil con CSS. Se mantienen el catálogo, la autenticación, las reseñas y la administración de la aplicación.
+
 | Capa | Tecnología |
 |---|---|
 | Frontend | HTML, CSS (Flexbox y Grid) y JavaScript (ES Modules + Fetch API), sin frameworks |

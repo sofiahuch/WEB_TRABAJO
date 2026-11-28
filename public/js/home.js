@@ -6,6 +6,7 @@ const message = document.getElementById('message');
 const form = document.getElementById('filters');
 const qInput = document.getElementById('q');
 const typeSelect = document.getElementById('type');
+const catalogueCount = document.getElementById('catalogue-count');
 
 let page = 1;
 
@@ -39,6 +40,7 @@ async function load() {
 
   try {
     const res = await api(`/items?${params}`);
+    catalogueCount.textContent = `${res.pagination.total} ${res.pagination.total === 1 ? 'obra' : 'obras'}`;
     grid.replaceChildren();
     if (res.data.length === 0) {
       grid.append(el('p', { class: 'empty' }, 'No se han encontrado resultados.'));
@@ -47,6 +49,7 @@ async function load() {
     }
     renderPagination(res.pagination);
   } catch (err) {
+    catalogueCount.textContent = '';
     showMessage(message, err.message, 'error', err.details);
   }
 }

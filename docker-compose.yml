@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-resenas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-resenas}
+      POSTGRES_DB: ${POSTGRES_DB:-resenas}
+    volumes:
+      - pgdata:/var/lib/postgresql/data # los datos sobreviven a `docker compose down`
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # La base de datos NO se expone al exterior: solo la ve la app a través de la red interna
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Dentro de la red de Docker el host de la BBDD es el nombre del servicio: "db"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-resenas}:${POSTGRES_PASSWORD:-resenas}@db:5432/${POSTGRES_DB:-resenas}
+      PORT: 3000
+      NODE_ENV: production
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  pgdata:

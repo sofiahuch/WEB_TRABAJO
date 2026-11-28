@@ -1,82 +1,160 @@
 # Reseñas · Web de reseñas de películas, libros, series y videojuegos
 
-Proyecto de la asignatura *Programación de Servidores Web* (CUNEF Universidad). Aplicación web completa con frontend, API REST, base de datos, seguridad y despliegue con Docker.
+Aplicación web completa para la asignatura **Programación de Servidores Web** (Grado en Ingeniería Informática, CUNEF Universidad): frontend, API REST, base de datos, seguridad y despliegue con Docker.
 
-Los usuarios podrán registrarse, consultar un catálogo y publicar reseñas con una puntuación de 1 a 5. Los administradores gestionarán el catálogo y moderarán reseñas.
-
-## Estado del proyecto
-
-Proyecto en desarrollo. Funcionalidades previstas y su estado:
-
-- [x] Servidor Express básico con endpoint de salud (`/health`)
-- [ ] Base de datos PostgreSQL y modelo de datos
-- [ ] Registro, login y roles (usuario y administrador)
-- [ ] Catálogo de películas, libros, series y juegos
-- [ ] Reseñas con control de acceso por propiedad
-- [ ] Frontend (HTML, CSS y JavaScript)
-- [ ] Medidas de seguridad web
-- [ ] Documentación de la API (OpenAPI/Swagger)
-- [ ] Despliegue con Docker
-
-El diseño inicial de la base de datos se describe en [docs/modelo-datos.md](docs/modelo-datos.md). Su implementación está pendiente.
+Los usuarios se registran, consultan el catálogo y publican reseñas (puntuación de 1 a 5 y comentario). Los administradores gestionan el catálogo y moderan reseñas y usuarios.
 
 ## Tecnologías
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | HTML, CSS y JavaScript (Fetch API) |
-| Backend | Node.js y Express, arquitectura MVC |
-| Base de datos | PostgreSQL |
-| Seguridad | Contraseñas con hash, JWT, control de acceso por roles |
-| Documentación | OpenAPI y Swagger UI |
+| Frontend | HTML, CSS (Flexbox y Grid) y JavaScript (ES Modules + Fetch API), sin frameworks |
+| Backend | Node.js 22 + Express 5, arquitectura MVC (rutas → controladores → modelos) |
+| Base de datos | PostgreSQL 16 con Knex (query builder, consultas parametrizadas) |
+| Seguridad | bcrypt, JWT en cookie HttpOnly, RBAC, helmet, express-validator, rate limiting |
+| Documentación | OpenAPI 3 + Swagger UI en `/api-docs` |
 | Despliegue | Docker y Docker Compose |
 
-## Cómo arrancar el proyecto
+## Puesta en marcha con Docker (recomendado)
 
-Requisitos: Git y Node.js 20 o superior, con npm.
+Requisitos: Docker Desktop (o Docker Engine + Compose).
 
 ```bash
-git clone https://github.com/sofiahuch/WEB_TRABAJO.git
-cd WEB_TRABAJO
+git clone <url-del-repositorio>
+cd resenas-app
+cp .env.example .env        # en Windows (PowerShell): copy .env.example .env
+```
+
+Edita `.env` y **cambia `JWT_SECRET`** por un valor largo y aleatorio:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Arranca todo:
+
+```bash
+docker compose up --build
+```
+
+- Aplicación: <http://localhost:3000>
+- Documentación de la API: <http://localhost:3000/api-docs>
+- Usuario administrador inicial: el definido en `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`, por defecto `admin@resenas.local` / `Admin1234!`)
+
+La primera vez se crean las tablas, el administrador y 12 elementos de ejemplo. Los datos persisten en un volumen de Docker.
+
+```bash
+docker compose down        # parar (conserva los datos)
+docker compose down -v     # parar y BORRAR la base de datos
+docker compose logs -f app # ver logs de la aplicación
+```
+
+> Si cambias `POSTGRES_PASSWORD`, usa una contraseña sin caracteres especiales (`@ : / ?`), porque se inserta en la URL de conexión. Si ya habías arrancado antes con otra contraseña, ejecuta `docker compose down -v` para recrear la base de datos.
+
+## Ejecución en local (sin Docker para la app)
+
+Requisitos: Node.js ≥ 20 y un PostgreSQL accesible.
+
+```bash
 npm install
-node src/server.js
+cp .env.example .env     # ajusta DATABASE_URL a tu PostgreSQL local
+npm run dev              # con recarga automática (nodemon)
+# o bien: npm start
 ```
 
-Comprueba que funciona abriendo <http://localhost:3000/health> o con:
+Una forma rápida de tener PostgreSQL local es levantar solo el servicio de base de datos con un puerto publicado:
 
 ```bash
-curl http://localhost:3000/health
+docker run --name resenas-db -e POSTGRES_USER=resenas -e POSTGRES_PASSWORD=resenas \
+  -e POSTGRES_DB=resenas -p 5432:5432 -d postgres:16-alpine
 ```
-
-Debe responder:
-
-```json
-{"status":"ok"}
-```
-
-El servidor usa el puerto `3000` por defecto. Se puede cambiar mediante la variable de entorno `PORT`.
 
 ## Estructura del proyecto
 
-| Ruta | Contenido |
+```
+resenas-app/
+├── src/
+│   ├── app.js                 # Configuración de Express (middlewares, rutas)
+│   ├── server.js              # Arranque: conexión a BBDD, init y listen
+│   ├── config/db.js           # Conexión Knex a PostgreSQL
+│   ├── db/init.js             # Creación de tablas, admin inicial y datos de ejemplo
+│   ├── routes/                # Rutas + reglas de validación
+│   ├── controllers/           # Lógica de cada endpoint
+│   ├── models/                # Acceso a datos (consultas Knex)
+│   └── middlewares/           # auth (JWT, RBAC), validate, errores
+├── public/                    # Frontend (HTML, CSS, JS)
+├── openapi.yaml               # Especificación de la API
+├── Dockerfile
+├── docker-compose.yml
+└── .env.example
+```
+
+## Modelo de datos
+
+```
+users (id, username*, email*, password_hash, role[user|admin], created_at)
+items (id, title, type[movie|book|series|game|other], creator, year, description, created_at)
+reviews (id, user_id → users, item_id → items, rating 1-5, comment, created_at, updated_at)
+          └─ UNIQUE (user_id, item_id): una reseña por usuario y elemento
+```
+
+`* = único`. Al borrar un usuario o un elemento se borran sus reseñas (`ON DELETE CASCADE`).
+
+## API
+
+Documentación interactiva en **`/api-docs`** (Swagger UI), generada desde `openapi.yaml`. Resumen (prefijo `/api/v1`):
+
+| Método | Ruta | Acceso |
+|---|---|---|
+| POST | `/auth/register`, `/auth/login`, `/auth/logout` | Público |
+| GET | `/auth/me` | Autenticado |
+| GET | `/items`, `/items/:id`, `/items/:id/reviews` | Público |
+| POST | `/items/:id/reviews` | Autenticado |
+| PUT | `/reviews/:id` | Solo el autor |
+| DELETE | `/reviews/:id` | Autor o admin |
+| POST, PUT, DELETE | `/items`, `/items/:id` | Admin |
+| GET | `/users` | Admin |
+| PATCH | `/users/:id/role` | Admin |
+
+Todas las respuestas siguen el formato `{ "data": ..., "message": ..., "error": ... }`. `GET /items` admite `?q=`, `?type=`, `?page=` y `?limit=`.
+
+Ejemplo con cURL:
+
+```bash
+curl -c cookies.txt -X POST -H "Content-Type: application/json" \
+  -d '{"email":"admin@resenas.local","password":"Admin1234!"}' http://localhost:3000/api/v1/auth/login
+curl -b cookies.txt http://localhost:3000/api/v1/users
+```
+
+## Seguridad
+
+| Medida | Dónde |
 |---|---|
-| `src/app.js` | Configuración de la aplicación Express |
-| `src/server.js` | Arranque del servidor |
-| `docs/modelo-datos.md` | Diseño inicial del modelo de datos |
-| `package.json` | Configuración del proyecto y dependencias |
-| `package-lock.json` | Versiones exactas de las dependencias |
-| `README.md` | Presentación e instrucciones del proyecto |
+| Contraseñas con **bcrypt** (12 rondas, salt automático) | `controllers/auth.controller.js` |
+| **JWT en cookie `HttpOnly` + `SameSite=Strict`** (no accesible desde JS; mitiga XSS y CSRF) y `Secure` con HTTPS | `middlewares/auth.js` |
+| La sesión se revalida contra la BBDD en cada petición (cambios de rol efectivos al instante) | `middlewares/auth.js` |
+| **RBAC** (`user` / `admin`) y control de acceso **por propiedad** (solo el autor edita su reseña) | `requireRole`, `reviews.controller.js` |
+| **Validación y saneado** de entradas con express-validator, límite de 10 kB en JSON | `routes/*.js`, `app.js` |
+| **Consultas parametrizadas** (Knex) contra inyección SQL | `models/*.js` |
+| Prevención de **XSS**: el frontend inserta datos con `textContent`, nunca `innerHTML`; CSP de helmet | `public/js/common.js`, `app.js` |
+| **helmet**: Content-Security-Policy, X-Frame-Options, nosniff, etc. | `app.js` |
+| **Rate limiting** en login/registro (fuerza bruta) | `routes/auth.routes.js` |
+| Mensajes de error genéricos, sin trazas ni detalles internos; mismo error si falla email o contraseña | `middlewares/errors.js`, `auth.controller.js` |
+| Secretos en variables de entorno (`.env` fuera de Git); contenedor sin privilegios (usuario `node`); BBDD sin puerto expuesto | `.env.example`, `Dockerfile`, `docker-compose.yml` |
 
-La estructura crecerá con carpetas de rutas, controladores, modelos y frontend.
+### Para producción real
 
-## Flujo de trabajo en equipo
+- Servir por **HTTPS** (por ejemplo con NGINX + Let's Encrypt como proxy inverso) y poner `COOKIE_SECURE=true` (activa también HSTS).
+- Si hay un proxy inverso delante, definir `TRUST_PROXY=1` para que el rate limit use la IP real.
+- Usar un `JWT_SECRET` y una contraseña de administrador fuertes y cambiar la del administrador inicial.
 
-- Rama `main`: versión estable del proyecto.
-- Cada integrante trabaja en su propia rama (`olivia`, `sofia`).
-- Los cambios llegan a `main` mediante Pull Requests que revisa la otra persona.
-- Commits pequeños y con mensajes descriptivos (`feat:`, `fix:`, `docs:`, `chore:`).
+## Flujo de trabajo en equipo (Git)
+
+- Ramas: `main` (estable) y `dev` (integración). Cada tarea en una rama `feature/<nombre>` y Pull Request hacia `dev`.
+- Commits pequeños con mensajes descriptivos (`feat:`, `fix:`, `docs:`).
+- Revisión del PR por otro miembro antes de fusionar.
+- `.env` y `node_modules/` están en `.gitignore`: nunca se suben.
 
 ## Autores
 
-- Olivia
-- Sofía
+Completar con los nombres de los integrantes del grupo.

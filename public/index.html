@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reseñas · Películas, libros, series y juegos</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <h1>Descubre y reseña</h1>
+    <p class="meta">Películas, libros, series y videojuegos valorados por la comunidad.</p>
+
+    <form class="filters" id="filters" role="search">
+      <input type="search" id="q" name="q" placeholder="Buscar por título o autor…" aria-label="Buscar" maxlength="100">
+      <select id="type" name="type" aria-label="Tipo">
+        <option value="">Todos los tipos</option>
+        <option value="movie">Películas</option>
+        <option value="book">Libros</option>
+        <option value="series">Series</option>
+        <option value="game">Videojuegos</option>
+        <option value="other">Otros</option>
+      </select>
+      <button class="btn" type="submit">Buscar</button>
+    </form>
+
+    <div id="message" class="alert hidden" role="alert"></div>
+    <section id="grid" class="grid" aria-live="polite"></section>
+    <nav id="pagination" class="pagination" aria-label="Paginación"></nav>
+  </main>
+
+  <footer>Proyecto de Programación de Servidores Web · CUNEF Universidad</footer>
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

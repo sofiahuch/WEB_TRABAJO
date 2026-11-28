@@ -1,25 +1,34 @@
 {
-  "name": "web_trabajo",
+  "name": "resenas-app",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Web de reseñas de películas, libros y series (Programación de Servidores Web - CUNEF)",
   "type": "module",
+  "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "db:init": "node src/db/init.js"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/sofiahuch/WEB_TRABAJO.git"
+  "engines": {
+    "node": ">=20"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/sofiahuch/WEB_TRABAJO/issues"
-  },
-  "homepage": "https://github.com/sofiahuch/WEB_TRABAJO#readme",
+  "license": "MIT",
   "dependencies": {
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.4.1",
+    "express-validator": "^7.2.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "knex": "^3.1.0",
+    "morgan": "^1.10.0",
+    "pg": "^8.13.0",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
   }
 }

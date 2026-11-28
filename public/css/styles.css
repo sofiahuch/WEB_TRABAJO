@@ -107,6 +107,10 @@ textarea { min-height: 120px; resize: vertical; }
 .catalogue-heading p { margin: 0; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
 .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 27px 0 25px; border-bottom: 1px solid var(--border); color: var(--text); }
+.card-body { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; }
+.card.has-poster { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px; align-items: start; }
+.card-poster { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: contain; object-position: top; }
+.card.has-poster h3 { min-height: 0; }
 .card:hover { text-decoration: none; }
 .card:hover h3 { color: var(--highlight); }
 .card h3 { font: 25px/1.2 Georgia, 'Times New Roman', serif; letter-spacing: -.3px; min-height: 60px; margin: 0; }
@@ -126,6 +130,10 @@ textarea { min-height: 120px; resize: vertical; }
 .panel { padding: 25px; border: 1px solid var(--border); background: white; }
 .detail .panel { padding: 23px 0; border: 0; border-top: 2px solid var(--accent); background: transparent; }
 .detail .panel > .badge { margin-bottom: 15px; }
+.item-heading { display: flex; align-items: flex-start; gap: 24px; }
+.item-heading > div { min-width: 0; }
+.item-heading .badge { margin-bottom: 12px; }
+.detail-poster { display: block; width: 140px; max-width: 38%; height: auto; flex-shrink: 0; }
 .detail h1 { font-size: 40px; margin-bottom: 16px; }
 .detail h2 { font: 26px/1.2 Georgia, 'Times New Roman', serif; }
 .detail .panel > .rating-line { padding: 18px 0; margin: 20px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -185,6 +193,8 @@ footer { max-width: 1120px; padding: 24px 0; margin: 20px auto 0; border-top: 1p
   .grid { grid-template-columns: 1fr; }
   .card { padding-block: 24px; }
   .card h3 { min-height: 0; }
+  .card.has-poster { grid-template-columns: 95px minmax(0, 1fr); gap: 16px; }
+  .item-heading { gap: 18px; }
   .detail h1 { font-size: 35px; }
   .auth-intro h1 { font-size: 31px; }
   .auth-box { padding: 21px; }

@@ -47,6 +47,11 @@
             <label for="description">Descripción</label>
             <textarea id="description" maxlength="2000"></textarea>
           </div>
+          <div class="field">
+            <label for="poster_url">Cartel o portada (opcional)</label>
+            <input id="poster_url" maxlength="1000" placeholder="/images/posters/matrix.png" aria-describedby="poster-help">
+            <small id="poster-help" class="meta">Ruta local o enlace HTTPS directo a una imagen.</small>
+          </div>
           <button class="btn" type="submit" id="submit-btn">Crear</button>
           <button class="btn secondary hidden" type="button" id="cancel-btn">Cancelar edición</button>
         </form>

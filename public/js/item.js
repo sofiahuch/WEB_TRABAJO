@@ -1,4 +1,4 @@
-import { api, el, stars, formatDate, renderHeader, showMessage, hideMessage, TYPE_LABELS } from './common.js';
+import { api, el, stars, posterImage, formatDate, renderHeader, showMessage, hideMessage, TYPE_LABELS } from './common.js';
 
 const content = document.getElementById('content');
 const message = document.getElementById('message');
@@ -10,9 +10,14 @@ function itemPanel(item) {
   return el(
     'section',
     { class: 'panel' },
-    el('span', { class: 'badge' }, TYPE_LABELS[item.type] || item.type),
-    el('h1', {}, item.title),
-    el('p', { class: 'meta' }, [item.creator, item.year].filter(Boolean).join(' · ')),
+    el('div', { class: 'item-heading' },
+      posterImage(item, 'detail-poster'),
+      el('div', {},
+        el('span', { class: 'badge' }, TYPE_LABELS[item.type] || item.type),
+        el('h1', {}, item.title),
+        el('p', { class: 'meta' }, [item.creator, item.year].filter(Boolean).join(' · ')),
+      ),
+    ),
     el(
       'div',
       { class: 'rating-line' },

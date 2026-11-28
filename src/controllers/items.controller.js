@@ -22,14 +22,16 @@ export async function get(req, res) {
 }
 
 export async function create(req, res) {
-  const { title, type, creator, year, description } = req.body;
-  const item = await Item.create({ title, type, creator, year: year ?? null, description: description ?? null });
+  const { title, type, creator, year, description, poster_url } = req.body;
+  const item = await Item.create({ title, type, creator, year: year ?? null, description: description ?? null, poster_url: poster_url || null });
   res.status(201).json({ data: item, message: 'Elemento creado correctamente', error: null });
 }
 
 export async function update(req, res) {
-  const { title, type, creator, year, description } = req.body;
-  const item = await Item.update(req.params.id, { title, type, creator, year: year ?? null, description: description ?? null });
+  const { title, type, creator, year, description, poster_url } = req.body;
+  const changes = { title, type, creator, year: year ?? null, description: description ?? null };
+  if (Object.hasOwn(req.body, 'poster_url')) changes.poster_url = poster_url || null;
+  const item = await Item.update(req.params.id, changes);
   if (!item) throw new AppError(404, 'Elemento no encontrado');
   res.json({ data: item, message: 'Elemento actualizado', error: null });
 }

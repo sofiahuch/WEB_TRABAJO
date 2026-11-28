@@ -14,6 +14,7 @@ const fields = {
   creator: document.getElementById('creator'),
   year: document.getElementById('year'),
   description: document.getElementById('description'),
+  poster_url: document.getElementById('poster_url'),
 };
 
 let editingId = null;
@@ -34,6 +35,7 @@ function startEdit(item) {
   fields.creator.value = item.creator;
   fields.year.value = item.year ?? '';
   fields.description.value = item.description ?? '';
+  fields.poster_url.value = item.poster_url ?? '';
   formTitle.textContent = `Editar: ${item.title}`;
   submitBtn.textContent = 'Guardar cambios';
   cancelBtn.classList.remove('hidden');
@@ -114,6 +116,7 @@ form.addEventListener('submit', async (e) => {
     creator: fields.creator.value,
     year: fields.year.value === '' ? null : Number(fields.year.value),
     description: fields.description.value || null,
+    poster_url: fields.poster_url.value.trim() || null,
   };
   try {
     if (editingId) await api(`/items/${editingId}`, { method: 'PUT', body });

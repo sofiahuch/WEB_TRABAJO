@@ -542,6 +542,12 @@ components:
           type: string
           nullable: true
           maxLength: 2000
+        poster_url:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Cartel opcional. Ruta de /images/posters/ o enlace HTTPS directo a una imagen. Una cadena vacía o null lo elimina; omitirlo en PUT conserva el cartel actual.
+          example: /images/posters/matrix.png
 
     Item:
       allOf:

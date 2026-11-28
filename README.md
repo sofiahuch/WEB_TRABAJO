@@ -45,6 +45,10 @@ docker compose up --build
 
 La primera vez se crean las tablas, el administrador y 12 elementos de ejemplo. Los datos persisten en un volumen de Docker.
 
+Las cuatro películas de ejemplo incluyen sus carteles en el catálogo y en la ficha. Las imágenes están en `public/images/posters/` y funcionan sin claves de API. En Administración, el campo opcional **Cartel o portada** admite una ruta de esa carpeta o un enlace HTTPS directo. Se puede dejar vacío. Las fuentes de los carteles están en [docs/carteles.md](docs/carteles.md).
+
+Si ya existía una base de datos, el arranque añade el campo `poster_url` y los carteles de las cuatro películas de ejemplo sin borrar usuarios, fichas ni reseñas.
+
 ```bash
 docker compose down        # parar (conserva los datos)
 docker compose down -v     # parar y BORRAR la base de datos
@@ -95,7 +99,7 @@ resenas-app/
 
 ```
 users (id, username*, email*, password_hash, role[user|admin], created_at)
-items (id, title, type[movie|book|series|game|other], creator, year, description, created_at)
+items (id, title, type[movie|book|series|game|other], creator, year, description, poster_url, created_at)
 reviews (id, user_id → users, item_id → items, rating 1-5, comment, created_at, updated_at)
           └─ UNIQUE (user_id, item_id): una reseña por usuario y elemento
 ```

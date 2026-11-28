@@ -16,6 +16,16 @@ const itemBody = [
   body('creator').isString().trim().isLength({ min: 1, max: 200 }).withMessage('autor/director requerido (máx. 200)'),
   body('year').optional({ values: 'null' }).isInt({ min: -3000, max: 2100 }).toInt().withMessage('año inválido'),
   body('description').optional({ values: 'null' }).isString().trim().isLength({ max: 2000 }),
+  body('poster_url').optional({ values: 'null' }).isString().bail().trim().isLength({ max: 1000 }).bail()
+    .custom((value) => {
+      if (value === '' || /^\/images\/posters\/[A-Za-z0-9_-]+\.(jpe?g|png|webp)$/.test(value)) return true;
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !url.username && !url.password;
+      } catch {
+        return false;
+      }
+    }).withMessage('el cartel debe ser una ruta de /images/posters/ o un enlace HTTPS'),
 ];
 
 const reviewBody = [

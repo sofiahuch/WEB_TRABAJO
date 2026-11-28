@@ -1,4 +1,4 @@
-import { api, el, stars, renderHeader, showMessage, hideMessage, TYPE_LABELS } from './common.js';
+import { api, el, stars, posterImage, renderHeader, showMessage, hideMessage, TYPE_LABELS } from './common.js';
 
 const grid = document.getElementById('grid');
 const pagination = document.getElementById('pagination');
@@ -11,20 +11,24 @@ const catalogueCount = document.getElementById('catalogue-count');
 let page = 1;
 
 function card(item) {
+  const poster = posterImage(item, 'card-poster');
   return el(
     'a',
-    { class: 'card', href: `/item.html?id=${item.id}` },
-    el('span', { class: 'badge' }, TYPE_LABELS[item.type] || item.type),
-    el('h3', {}, item.title),
-    el('div', { class: 'meta' }, [item.creator, item.year].filter(Boolean).join(' · ')),
-    el('div', { class: 'desc' }, item.description ? truncate(item.description, 110) : ''),
-    el(
-      'div',
-      { class: 'rating-line' },
-      stars(item.avg_rating),
-      item.review_count > 0 ? `${item.avg_rating.toFixed(1)} (${item.review_count})` : 'Sin reseñas',
+    { class: `card${poster ? ' has-poster' : ''}`, href: `/item.html?id=${item.id}` },
+    poster,
+    el('div', { class: 'card-body' },
+      el('span', { class: 'badge' }, TYPE_LABELS[item.type] || item.type),
+      el('h3', {}, item.title),
+      el('div', { class: 'meta' }, [item.creator, item.year].filter(Boolean).join(' · ')),
+      el('div', { class: 'desc' }, item.description ? truncate(item.description, 110) : ''),
+      el(
+        'div',
+        { class: 'rating-line' },
+        stars(item.avg_rating),
+        item.review_count > 0 ? `${item.avg_rating.toFixed(1)} (${item.review_count})` : 'Sin reseñas',
+      ),
+      el('span', { class: 'card-link' }, 'Ver reseñas'),
     ),
-    el('span', { class: 'card-link' }, 'Ver reseñas'),
   );
 }
 

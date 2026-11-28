@@ -3,10 +3,10 @@ import bcrypt from 'bcrypt';
 import db from '../config/db.js';
 
 const SEED_ITEMS = [
-  { title: 'El Padrino', type: 'movie', creator: 'Francis Ford Coppola', year: 1972, description: 'Saga de una familia mafiosa en Nueva York y el relevo generacional en su cúpula.' },
-  { title: 'Pulp Fiction', type: 'movie', creator: 'Quentin Tarantino', year: 1994, description: 'Historias cruzadas de criminales en Los Ángeles contadas de forma no lineal.' },
-  { title: 'Parásitos', type: 'movie', creator: 'Bong Joon-ho', year: 2019, description: 'Una familia humilde se infiltra en la vida de una familia adinerada.' },
-  { title: 'Matrix', type: 'movie', creator: 'Lana y Lilly Wachowski', year: 1999, description: 'Un programador descubre que la realidad es una simulación.' },
+  { title: 'El Padrino', type: 'movie', creator: 'Francis Ford Coppola', year: 1972, poster_url: '/images/posters/el-padrino.jpg', description: 'Saga de una familia mafiosa en Nueva York y el relevo generacional en su cúpula.' },
+  { title: 'Pulp Fiction', type: 'movie', creator: 'Quentin Tarantino', year: 1994, poster_url: '/images/posters/pulp-fiction.jpg', description: 'Historias cruzadas de criminales en Los Ángeles contadas de forma no lineal.' },
+  { title: 'Parásitos', type: 'movie', creator: 'Bong Joon-ho', year: 2019, poster_url: '/images/posters/parasitos.png', description: 'Una familia humilde se infiltra en la vida de una familia adinerada.' },
+  { title: 'Matrix', type: 'movie', creator: 'Lana y Lilly Wachowski', year: 1999, poster_url: '/images/posters/matrix.png', description: 'Un programador descubre que la realidad es una simulación.' },
   { title: 'Cien años de soledad', type: 'book', creator: 'Gabriel García Márquez', year: 1967, description: 'La historia de la familia Buendía en el pueblo ficticio de Macondo.' },
   { title: '1984', type: 'book', creator: 'George Orwell', year: 1949, description: 'Distopía sobre un régimen totalitario que vigila y manipula a toda la población.' },
   { title: 'Don Quijote de la Mancha', type: 'book', creator: 'Miguel de Cervantes', year: 1605, description: 'Un hidalgo enloquecido por los libros de caballerías sale en busca de aventuras.' },
@@ -38,9 +38,19 @@ export async function initDb() {
       t.string('creator', 200).notNullable();
       t.integer('year');
       t.text('description');
+      t.text('poster_url');
       t.timestamp('created_at').notNullable().defaultTo(db.fn.now());
     });
     await db.raw(`ALTER TABLE items ADD CONSTRAINT items_type_check CHECK (type IN ('movie','book','series','game','other'))`);
+  }
+
+  // Actualiza también las bases de datos creadas antes de añadir los carteles.
+  if (!(await db.schema.hasColumn('items', 'poster_url'))) {
+    await db.schema.alterTable('items', (t) => t.text('poster_url'));
+    for (const item of SEED_ITEMS.filter((item) => item.poster_url)) {
+      await db('items').where({ title: item.title, type: item.type, year: item.year })
+        .whereNull('poster_url').update({ poster_url: item.poster_url });
+    }
   }
 
   if (!(await db.schema.hasTable('reviews'))) {

@@ -52,6 +52,26 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+export function posterImage(item, className) {
+  if (!item.poster_url) return null;
+  const local = /^\/images\/posters\/[A-Za-z0-9_-]+\.(jpe?g|png|webp)$/.test(item.poster_url);
+  try {
+    const url = new URL(item.poster_url, window.location.origin);
+    if (!local && (url.protocol !== 'https:' || url.username || url.password)) return null;
+  } catch {
+    return null;
+  }
+  const img = el('img', {
+    class: className, src: item.poster_url, alt: `Cartel de ${item.title}`,
+    loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer',
+  });
+  img.addEventListener('error', () => {
+    img.closest('.card')?.classList.remove('has-poster');
+    img.remove();
+  });
+  return img;
+}
+
 /** Estrellas de 0 a 5 (acepta decimales: se redondea). */
 export function stars(rating) {
   const full = Math.round(rating);

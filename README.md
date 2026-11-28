@@ -45,9 +45,9 @@ docker compose up --build
 
 La primera vez se crean las tablas, el administrador y 12 elementos de ejemplo. Los datos persisten en un volumen de Docker.
 
-Las cuatro películas de ejemplo incluyen sus carteles en el catálogo y en la ficha. Las imágenes están en `public/images/posters/` y funcionan sin claves de API. En Administración, el campo opcional **Cartel o portada** admite una ruta de esa carpeta o un enlace HTTPS directo. Se puede dejar vacío. Las fuentes de los carteles están en [docs/carteles.md](docs/carteles.md).
+Las 12 obras de ejemplo incluyen sus carteles o portadas en el catálogo y en la ficha. Las imágenes están en `public/images/posters/` y funcionan sin claves de API. En Administración, el campo opcional **Cartel o portada** admite una ruta de esa carpeta o un enlace HTTPS directo. Se puede dejar vacío. Las fuentes de las imágenes están en [docs/carteles.md](docs/carteles.md).
 
-Si ya existía una base de datos, el arranque añade el campo `poster_url` y los carteles de las cuatro películas de ejemplo sin borrar usuarios, fichas ni reseñas.
+Si ya existía una base de datos, el arranque añade las imágenes que faltan sin borrar usuarios, fichas ni reseñas ni sustituir imágenes personalizadas. La tabla `app_migrations` registra esta actualización para aplicarla una sola vez y respetar las portadas que después se quiten desde Administración.
 
 ```bash
 docker compose down        # parar (conserva los datos)

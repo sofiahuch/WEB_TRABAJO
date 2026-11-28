@@ -61,8 +61,9 @@ export function posterImage(item, className) {
   } catch {
     return null;
   }
+  const label = item.type === 'movie' || item.type === 'series' ? 'Cartel' : 'Portada';
   const img = el('img', {
-    class: className, src: item.poster_url, alt: `Cartel de ${item.title}`,
+    class: className, src: item.poster_url, alt: `${label} de ${item.title}`,
     loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer',
   });
   img.addEventListener('error', () => {

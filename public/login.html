@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso · Reseñas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <div class="auth-intro">
+      <h1>Tu cuenta en Reseñas</h1>
+      <p>Accede para publicar tus opiniones y editar tus reseñas.</p>
+    </div>
+    <div class="auth-box panel">
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-login" class="active" role="tab" aria-selected="true" aria-controls="login-form">Iniciar sesión</button>
+        <button type="button" id="tab-register" role="tab" aria-selected="false" aria-controls="register-form">Crear cuenta</button>
+      </div>
+
+      <div id="message" class="alert hidden" role="alert"></div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn" type="submit">Entrar</button>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <div class="field">
+          <label for="reg-username">Nombre de usuario</label>
+          <input id="reg-username" type="text" autocomplete="username" minlength="3" maxlength="30" pattern="[\w.\-]+" required>
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="reg-password">Contraseña</label>
+          <input id="reg-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          <small class="meta">Mínimo 8 caracteres, con letras y números.</small>
+        </div>
+        <button class="btn" type="submit">Crear cuenta</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>Proyecto de Programación de Servidores Web · CUNEF Universidad</footer>
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

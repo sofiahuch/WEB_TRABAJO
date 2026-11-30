@@ -1,0 +1,627 @@
+openapi: 3.0.1
+info:
+  title: API de Reseñas
+  description: |
+    API REST para una web de reseñas de películas, libros, series y videojuegos.
+    La autenticación usa un JWT guardado en una cookie `HttpOnly` (`token`) que se
+    establece en `/auth/login` o `/auth/register`.
+  version: "1.0.0"
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: /api/v1
+    description: Servidor actual
+tags:
+  - name: auth
+    description: Registro, login y sesión
+  - name: items
+    description: Catálogo de películas, libros, series y juegos
+  - name: reviews
+    description: Reseñas de los usuarios
+  - name: users
+    description: Gestión de usuarios (solo administradores)
+
+paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Registrar un nuevo usuario
+      description: Crea el usuario con rol `user` e inicia sesión (cookie `token`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
+      responses:
+        '201':
+          description: Usuario creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: El email o el nombre de usuario ya existen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      responses:
+        '200':
+          description: Sesión iniciada (se envía la cookie `token`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Cerrar sesión
+      responses:
+        '200':
+          description: Cookie eliminada
+
+  /auth/me:
+    get:
+      tags: [auth]
+      summary: Usuario autenticado
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Datos del usuario actual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /items:
+    get:
+      tags: [items]
+      summary: Listar el catálogo
+      parameters:
+        - in: query
+          name: type
+          schema:
+            $ref: '#/components/schemas/ItemType'
+        - in: query
+          name: q
+          description: Búsqueda por título o autor/director
+          schema:
+            type: string
+            maxLength: 100
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 12
+      responses:
+        '200':
+          description: Lista paginada de elementos con nota media
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Item'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [items]
+      summary: Crear un elemento (admin)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemInput'
+      responses:
+        '201':
+          description: Elemento creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /items/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [items]
+      summary: Detalle de un elemento
+      responses:
+        '200':
+          description: Elemento con nota media y número de reseñas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [items]
+      summary: Actualizar un elemento (admin)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemInput'
+      responses:
+        '200':
+          description: Elemento actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [items]
+      summary: Eliminar un elemento y sus reseñas (admin)
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: Eliminado
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /items/{id}/reviews:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [reviews]
+      summary: Reseñas de un elemento
+      responses:
+        '200':
+          description: Lista de reseñas (más recientes primero)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Review'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [reviews]
+      summary: Escribir una reseña
+      description: Un usuario solo puede escribir una reseña por elemento.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '201':
+          description: Reseña creada
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Ya existe una reseña de este usuario para el elemento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /reviews/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags: [reviews]
+      summary: Editar una reseña (solo su autor)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '200':
+          description: Reseña actualizada
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [reviews]
+      summary: Borrar una reseña (su autor o un administrador)
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: Eliminada
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /users:
+    get:
+      tags: [users]
+      summary: Listar usuarios (admin)
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Lista de usuarios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /users/{id}/role:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [users]
+      summary: Cambiar el rol de un usuario (admin)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [user, admin]
+      responses:
+        '200':
+          description: Rol actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: No se puede quitar el último administrador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: token
+      description: JWT en cookie HttpOnly, emitido por /auth/login
+
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+  responses:
+    BadRequest:
+      description: Datos de entrada inválidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Autenticación requerida o sesión caducada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Sin permisos para esta acción
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Límite de intentos superado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    ItemType:
+      type: string
+      enum: [movie, book, series, game, other]
+
+    Error:
+      type: object
+      properties:
+        data:
+          nullable: true
+          example: null
+        message:
+          nullable: true
+          example: null
+        error:
+          type: object
+          properties:
+            code:
+              type: integer
+              example: 400
+            message:
+              type: string
+              example: Datos de entrada inválidos
+            details:
+              type: array
+              items:
+                type: string
+
+    RegisterInput:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+          example: ana_lopez
+        email:
+          type: string
+          format: email
+          example: ana@example.com
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          description: Debe contener letras y números
+          example: Secreta123
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: ana@example.com
+        password:
+          type: string
+          example: Secreta123
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [user, admin]
+        created_at:
+          type: string
+          format: date-time
+
+    UserResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/User'
+        message:
+          type: string
+          nullable: true
+        error:
+          nullable: true
+          example: null
+
+    ItemInput:
+      type: object
+      required: [title, type, creator]
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          example: Interstellar
+        type:
+          $ref: '#/components/schemas/ItemType'
+        creator:
+          type: string
+          maxLength: 200
+          description: Autor, director o estudio
+          example: Christopher Nolan
+        year:
+          type: integer
+          nullable: true
+          example: 2014
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+        poster_url:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Cartel opcional. Ruta de /images/posters/ o enlace HTTPS directo a una imagen. Una cadena vacía o null lo elimina; omitirlo en PUT conserva el cartel actual.
+          example: /images/posters/matrix.png
+
+    Item:
+      allOf:
+        - $ref: '#/components/schemas/ItemInput'
+        - type: object
+          properties:
+            id:
+              type: integer
+            avg_rating:
+              type: number
+              description: Nota media (0 si no hay reseñas)
+              example: 4.5
+            review_count:
+              type: integer
+            created_at:
+              type: string
+              format: date-time
+
+    ItemResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Item'
+        message:
+          type: string
+          nullable: true
+        error:
+          nullable: true
+          example: null
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        pages:
+          type: integer
+
+    ReviewInput:
+      type: object
+      required: [rating, comment]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+        comment:
+          type: string
+          maxLength: 2000
+          example: Una obra maestra, la recomiendo totalmente.
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        item_id:
+          type: integer
+        user_id:
+          type: integer
+        username:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time

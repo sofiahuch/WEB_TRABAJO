@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reseñas · Películas, libros, series y juegos</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <div class="page-heading">
+      <h1>Catálogo de reseñas</h1>
+      <p>Películas, libros, series y videojuegos. Consulta las opiniones y comparte la tuya.</p>
+    </div>
+
+    <form class="filters" id="filters" role="search">
+      <div class="field filter-search">
+        <label for="q">Título o autor</label>
+        <input type="search" id="q" name="q" placeholder="Escribe para buscar…" maxlength="100">
+      </div>
+      <div class="field filter-type">
+        <label for="type">Tipo de obra</label>
+        <select id="type" name="type">
+        <option value="">Todos los tipos</option>
+        <option value="movie">Películas</option>
+        <option value="book">Libros</option>
+        <option value="series">Series</option>
+        <option value="game">Videojuegos</option>
+        <option value="other">Otros</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Buscar</button>
+    </form>
+
+    <div id="message" class="alert hidden" role="alert"></div>
+    <div class="catalogue-heading">
+      <h2>Obras del catálogo</h2>
+      <p class="meta" id="catalogue-count" role="status"></p>
+    </div>
+    <section id="grid" class="grid" aria-live="polite"></section>
+    <nav id="pagination" class="pagination" aria-label="Paginación"></nav>
+  </main>
+
+  <footer>Proyecto de Programación de Servidores Web · CUNEF Universidad</footer>
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>
